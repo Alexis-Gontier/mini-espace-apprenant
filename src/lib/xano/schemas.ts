@@ -36,5 +36,7 @@ export type CourseDetail = z.infer<typeof CourseDetailSchema>;
 export const CompleteResultSchema = z.object({
   progress: z.number(),
   course_completed: z.boolean(),
+  // false si le module était déjà terminé (double clic, second onglet).
+  created: z.boolean(),
 });
 export type CompleteResult = z.infer<typeof CompleteResultSchema>;

@@ -135,10 +135,12 @@ describe("contrat Xano", () => {
     expect(await xano.completeModule(token, first.id)).toEqual({
       progress: 20,
       course_completed: false,
+      created: true,
     });
     expect(await xano.completeModule(token, first.id)).toEqual({
       progress: 20,
       course_completed: false,
+      created: false,
     });
 
     const after = await xano.course(token, "automatiser-avec-make");
@@ -162,8 +164,10 @@ describe("contrat Xano", () => {
       () => xano.completeModule(token, first.id),
     ]);
     for (const result of results) {
-      expect(result).toEqual({ progress: 20, course_completed: false });
+      expect(result).toMatchObject({ progress: 20, course_completed: false });
     }
+    // Une seule des deux requêtes a réellement créé la completion.
+    expect(results.filter((r) => r.created)).toHaveLength(1);
 
     const reset = await resetTestUser();
     expect(await reset.json()).toMatchObject({ deleted_completions: 1 });
@@ -171,11 +175,15 @@ describe("contrat Xano", () => {
 
   it("terminer tous les modules → 100 % et formation terminée", async () => {
     const course = await xano.course(token, "automatiser-avec-make");
-    let last = { progress: 0, course_completed: false };
+    let last = { progress: 0, course_completed: false, created: false };
     for (const module of course.modules) {
       last = await xano.completeModule(token, module.id);
     }
-    expect(last).toEqual({ progress: 100, course_completed: true });
+    expect(last).toEqual({
+      progress: 100,
+      course_completed: true,
+      created: true,
+    });
 
     const courses = await xano.myCourses(token);
     expect(

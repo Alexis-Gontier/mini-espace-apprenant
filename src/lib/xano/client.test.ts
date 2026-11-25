@@ -126,11 +126,12 @@ describe("xano client", () => {
 
   it("completeModule posts to the module route", async () => {
     fetchMock.mockResolvedValue(
-      jsonResponse({ progress: 20, course_completed: false }),
+      jsonResponse({ progress: 20, course_completed: false, created: true }),
     );
     await expect(xano.completeModule("t", 3)).resolves.toEqual({
       progress: 20,
       course_completed: false,
+      created: true,
     });
     const [url, init] = fetchMock.mock.calls[0];
     expect(url).toBe(`${BASE}/modules/3/complete`);

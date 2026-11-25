@@ -2,12 +2,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { RedirectError } from "@/test/navigation-mock";
 
 vi.mock("next/navigation", () => import("@/test/navigation-mock"));
+vi.mock("@/lib/analytics/after-response", () => ({
+  captureAfterResponse: vi.fn(),
+}));
 vi.mock("@/lib/session", () => ({ setSessionToken: vi.fn() }));
 vi.mock("@/lib/xano/client", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/xano/client")>()),
   xano: { login: vi.fn() },
 }));
 
+import { captureAfterResponse } from "@/lib/analytics/after-response";
 import { setSessionToken } from "@/lib/session";
 import { XanoError, xano } from "@/lib/xano/client";
 import { loginAction } from "./actions";
@@ -31,6 +35,7 @@ describe("loginAction", () => {
     ).rejects.toEqual(new RedirectError("/"));
     expect(xano.login).toHaveBeenCalledWith("test@example.com", "secret123");
     expect(setSessionToken).toHaveBeenCalledWith("t");
+    expect(captureAfterResponse).toHaveBeenCalledWith("t", "login");
   });
 
   it.each([
@@ -41,6 +46,7 @@ describe("loginAction", () => {
       error: "Email ou mot de passe incorrect.",
     });
     expect(setSessionToken).not.toHaveBeenCalled();
+    expect(captureAfterResponse).not.toHaveBeenCalled();
   });
 
   it.each([
