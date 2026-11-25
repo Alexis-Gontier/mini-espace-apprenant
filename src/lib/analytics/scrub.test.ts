@@ -21,6 +21,14 @@ describe("scrubEvent", () => {
     expect(scrubbed?.properties.slug).toBe("automatiser-avec-make");
   });
 
+  it("garde intacts les objets non simples (Date du timestamp)", () => {
+    const timestamp = new Date("2026-11-25T21:00:00Z");
+    const event = { event: "course_viewed", timestamp, properties: {} };
+    const scrubbed = scrubEvent(event);
+    expect(scrubbed?.timestamp).toBe(timestamp);
+    expect(scrubbed?.event).toBe("course_viewed");
+  });
+
   it("laisse passer un event sans token et null", () => {
     const event = { event: "course_viewed", properties: { slug: "s" } };
     expect(scrubEvent(event)).toEqual(event);

@@ -2,11 +2,19 @@
 // du compte : son token ne doit jamais partir chez PostHog, sous aucune propriété.
 const TOKEN_PARAM = /([?&#]token=)[^&#\s"]*/gi;
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (value === null || typeof value !== "object") return false;
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
 function scrub(value: unknown): unknown {
   if (typeof value === "string")
     return value.replace(TOKEN_PARAM, "$1<MASKED>");
   if (Array.isArray(value)) return value.map(scrub);
-  if (value && typeof value === "object") {
+  // Seulement les objets simples : une Date (le `timestamp` de l'event) deviendrait `{}`,
+  // et PostHog rejetterait tout le lot (HTTP 400).
+  if (isPlainObject(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([key, inner]) => [key, scrub(inner)]),
     );
