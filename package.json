@@ -15,7 +15,8 @@
     "xano:push": "xano workspace push -d xano",
     "xano:test-user": "node scripts/create-test-user.mjs",
     "airtable:setup": "node scripts/airtable-setup.mjs",
-    "airtable:check": "node scripts/airtable-check.mjs"
+    "airtable:check": "node scripts/airtable-check.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -29,6 +30,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.4.2",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
