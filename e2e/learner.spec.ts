@@ -11,9 +11,9 @@ function waitForXanoWindow(page: Page) {
   return page.waitForTimeout(XANO_WINDOW_MS);
 }
 
-async function login(page: Page, pwd = password) {
+async function login(page: Page, pwd = password, loginEmail = email) {
   await page.goto("/login");
-  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Email").fill(loginEmail);
   await page.getByLabel("Mot de passe").fill(pwd);
   await page.getByRole("button", { name: "Se connecter" }).click();
 }
@@ -49,7 +49,7 @@ test("learner completes a module", async ({ page }) => {
     "aria-valuenow",
     "0",
   );
-  await expect(courseCard(page)).toContainText("0 %");
+  await expect(courseCard(page)).toContainText(/(^|\D)0 %/);
 
   await courseCard(page).click();
   await expect(page).toHaveURL(/\/courses\/automatiser-avec-make$/);
@@ -77,13 +77,17 @@ test("learner completes a module", async ({ page }) => {
 test("not enrolled course is 404", async ({ page }) => {
   test.slow();
   await waitForXanoWindow(page);
-  await login(page);
+  // Email en majuscules : le login doit le normaliser (lowercase) avant Xano.
+  await login(page, password, email.toUpperCase());
   await expect(
     page.getByRole("heading", { name: "Mes formations" }),
   ).toBeVisible();
   const res = await page.goto("/courses/ia-generative-au-travail");
   expect(res?.status()).toBe(404);
   await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: /^(Marquer comme terminé|Terminé)$/ }),
+  ).toHaveCount(0);
 });
 
 test("protected route redirects", async ({ page }) => {
@@ -92,6 +96,7 @@ test("protected route redirects", async ({ page }) => {
 });
 
 test("expired session shows message", async ({ page, context }) => {
+  // Token invalide : Xano renvoie le même 401 que pour un JWT expiré.
   await context.addCookies([
     {
       name: "ema_session",
