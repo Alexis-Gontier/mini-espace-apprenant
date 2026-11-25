@@ -1,0 +1,80 @@
+{
+    "name": "Sc2 Progression",
+    "flow": [
+        {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 4182496
+            },
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 0,
+                    "name": "Xano : module terminé"
+                }
+            }
+        },
+        {
+            "id": 2,
+            "module": "airtable:ActionUpdateRecords",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 13418867
+            },
+            "mapper": {
+                "id": "{{1.enrollment_airtable_record_id}}",
+                "base": "appJC7R0IKU0C9Zfh",
+                "table": "tblQ0J6Wnk8CgpMuk",
+                "record": {
+                    "fldYVhmpokoDuUL7Z": "{{now}}",
+                    "fldYzTLIDf0gpIsc9": "{{1.progress / 100}}"
+                },
+                "typecast": false,
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 0,
+                    "name": "Candidat : Progression et Dernière activité"
+                },
+                "restore": {
+                    "expect": {
+                        "base": {
+                            "label": "Back-office Academy"
+                        },
+                        "table": {
+                            "label": "Candidats"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "label": "Airtable make"
+                        }
+                    }
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}

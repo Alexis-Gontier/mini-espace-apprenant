@@ -1,0 +1,243 @@
+{
+    "name": "Sc1 Provisionnement",
+    "flow": [
+        {
+            "id": 1,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 4182516
+            },
+            "metadata": {
+                "designer": {
+                    "x": 0,
+                    "y": 150,
+                    "name": "Bouton Provisionner (Airtable)"
+                }
+            }
+        },
+        {
+            "id": 2,
+            "module": "gateway:WebhookRespond",
+            "version": 1,
+            "mapper": {
+                "body": "Provisionnement lancé",
+                "status": 200,
+                "headers": [
+                    {
+                        "key": "Content-Type",
+                        "value": "text/plain; charset=utf-8"
+                    }
+                ]
+            },
+            "metadata": {
+                "designer": {
+                    "x": 300,
+                    "y": 150,
+                    "name": "Page affichée à l'ops"
+                }
+            }
+        },
+        {
+            "id": 3,
+            "module": "airtable:ActionGetRecord",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 13418867
+            },
+            "mapper": {
+                "id": "{{1.record_id}}",
+                "base": "appJC7R0IKU0C9Zfh",
+                "table": "tblQ0J6Wnk8CgpMuk",
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 600,
+                    "y": 150,
+                    "name": "Lire le candidat"
+                },
+                "restore": {
+                    "expect": {
+                        "base": {
+                            "label": "Back-office Academy"
+                        },
+                        "table": {
+                            "label": "Candidats"
+                        }
+                    }
+                }
+            }
+        },
+        {
+            "id": 4,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "apiKeyAccount": 13418925,
+                "authenticationType": "apiKeyConnection"
+            },
+            "filter": {
+                "name": "À provisionner",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{3.Statut}}",
+                            "b": "Inscrit",
+                            "o": "text:equal"
+                        },
+                        {
+                            "a": "{{3.`Xano user id`}}",
+                            "o": "notexist"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "url": "<REDACTED>/enrollments",
+                "method": "post",
+                "timeout": 40,
+                "contentType": "json",
+                "inputMethod": "dataStructure",
+                "shareCookies": false,
+                "parseResponse": true,
+                "allowRedirects": true,
+                "stopOnHttpError": true,
+                "bodyDataStructure": 725869,
+                "dataStructureBodyContent": {
+                    "email": "{{lower(trim(3.Email))}}",
+                    "last_name": "{{3.Nom}}",
+                    "first_name": "{{3.`Prénom`}}",
+                    "course_slug": "{{first(3.Slug)}}",
+                    "airtable_record_id": "{{3.id}}"
+                },
+                "requestCompressedContent": true
+            },
+            "metadata": {
+                "designer": {
+                    "x": 900,
+                    "y": 150,
+                    "name": "Xano POST internal/enrollments"
+                }
+            },
+            "onerror": [
+                {
+                    "id": 7,
+                    "module": "airtable:ActionUpdateRecords",
+                    "version": 3,
+                    "parameters": {
+                        "__IMTCONN__": 13418867
+                    },
+                    "mapper": {
+                        "id": "{{3.id}}",
+                        "base": "appJC7R0IKU0C9Zfh",
+                        "table": "tblQ0J6Wnk8CgpMuk",
+                        "record": {
+                            "fldjgCOqL3fefZM6G": "{{formatDate(now; \"DD/MM/YYYY HH:mm\")}} : {{4.error.message}}"
+                        },
+                        "typecast": false,
+                        "useColumnId": false
+                    },
+                    "metadata": {
+                        "designer": {
+                            "x": 1200,
+                            "y": 300,
+                            "name": "Écrire Erreur de synchro"
+                        }
+                    }
+                },
+                {
+                    "id": 8,
+                    "module": "builtin:Commit",
+                    "version": 1,
+                    "metadata": {
+                        "designer": {
+                            "x": 1500,
+                            "y": 300
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "module": "airtable:ActionUpdateRecords",
+            "version": 3,
+            "parameters": {
+                "__IMTCONN__": 13418867
+            },
+            "mapper": {
+                "id": "{{3.id}}",
+                "base": "appJC7R0IKU0C9Zfh",
+                "table": "tblQ0J6Wnk8CgpMuk",
+                "record": {
+                    "fldHxKTM8HxtCnZD4": "{{4.data.user_id}}",
+                    "fldZj98TQxuXQCmKw": "{{formatDate(now; \"YYYY-MM-DD\")}}",
+                    "fldjgCOqL3fefZM6G": "{{emptystring}}"
+                },
+                "typecast": false,
+                "useColumnId": false
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1200,
+                    "y": 0,
+                    "name": "Écrire Xano user id"
+                }
+            }
+        },
+        {
+            "id": 6,
+            "module": "google-email:sendAnEmail",
+            "version": 4,
+            "parameters": {
+                "__IMTCONN__": 13418930
+            },
+            "filter": {
+                "name": "Nouveau compte",
+                "conditions": [
+                    [
+                        {
+                            "a": "{{4.data.activation_url}}",
+                            "o": "exist"
+                        }
+                    ]
+                ]
+            },
+            "mapper": {
+                "to": [
+                    "{{lower(trim(3.Email))}}"
+                ],
+                "content": "<p>Bonjour {{3.`Prénom`}},</p>\n<p>Votre inscription est confirmée. Activez votre accès en choisissant votre mot de passe :</p>\n<p><a href=\"{{4.data.activation_url}}\">Activer mon compte</a></p>\n<p>Ce lien est valable 7 jours.</p>",
+                "subject": "Bienvenue sur votre Espace Apprenant",
+                "bodyType": "rawHtml"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 1500,
+                    "y": 0,
+                    "name": "Email de bienvenue"
+                }
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
