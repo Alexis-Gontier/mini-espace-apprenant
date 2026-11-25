@@ -11,7 +11,7 @@
             "metadata": {
                 "designer": {
                     "x": 0,
-                    "y": 150,
+                    "y": 300,
                     "name": "Bouton Provisionner (Airtable)"
                 }
             }
@@ -33,8 +33,15 @@
             "metadata": {
                 "designer": {
                     "x": 300,
-                    "y": 150,
-                    "name": "Page affichée à l'ops"
+                    "y": 300,
+                    "name": "Page affichée à l'ops",
+                    "messages": [
+                        {
+                            "category": "badresponder",
+                            "severity": "warning",
+                            "message": "Responder is not supported when scenario is configured for sequential processing."
+                        }
+                    ]
                 }
             }
         },
@@ -54,7 +61,7 @@
             "metadata": {
                 "designer": {
                     "x": 600,
-                    "y": 150,
+                    "y": 300,
                     "name": "Lire le candidat"
                 },
                 "restore": {
@@ -67,7 +74,20 @@
                         }
                     }
                 }
-            }
+            },
+            "onerror": [
+                {
+                    "id": 9,
+                    "module": "builtin:Ignore",
+                    "version": 1,
+                    "metadata": {
+                        "designer": {
+                            "x": 900,
+                            "y": 600
+                        }
+                    }
+                }
+            ]
         },
         {
             "id": 4,
@@ -218,7 +238,45 @@
                     "y": 0,
                     "name": "Email de bienvenue"
                 }
-            }
+            },
+            "onerror": [
+                {
+                    "id": 10,
+                    "module": "airtable:ActionUpdateRecords",
+                    "version": 3,
+                    "parameters": {
+                        "__IMTCONN__": 13418867
+                    },
+                    "mapper": {
+                        "id": "{{3.id}}",
+                        "base": "appJC7R0IKU0C9Zfh",
+                        "table": "tblQ0J6Wnk8CgpMuk",
+                        "record": {
+                            "fldjgCOqL3fefZM6G": "{{formatDate(now; \"DD/MM/YYYY HH:mm\")}} : email de bienvenue non envoyé : {{6.error.message}}"
+                        },
+                        "typecast": false,
+                        "useColumnId": false
+                    },
+                    "metadata": {
+                        "designer": {
+                            "x": 1800,
+                            "y": 0,
+                            "name": "Écrire Erreur de synchro (email)"
+                        }
+                    }
+                },
+                {
+                    "id": 11,
+                    "module": "builtin:Commit",
+                    "version": 1,
+                    "metadata": {
+                        "designer": {
+                            "x": 2100,
+                            "y": 0
+                        }
+                    }
+                }
+            ]
         }
     ],
     "metadata": {
@@ -228,7 +286,7 @@
             "roundtrips": 1,
             "maxErrors": 3,
             "autoCommit": true,
-            "sequential": false,
+            "sequential": true,
             "slots": null,
             "confidential": false,
             "dataloss": false,
