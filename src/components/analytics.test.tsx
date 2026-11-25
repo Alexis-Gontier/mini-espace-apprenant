@@ -8,6 +8,7 @@ const { posthog } = vi.hoisted(() => ({
     identify: vi.fn(),
     capture: vi.fn(),
     reset: vi.fn(),
+    get_distinct_id: vi.fn(() => "anonyme"),
   },
 }));
 vi.mock("posthog-js", () => ({ default: posthog }));
@@ -26,6 +27,12 @@ describe("composants analytics", () => {
   it("IdentifyUser identifie l'apprenant avec son id Xano", () => {
     render(<IdentifyUser id={42} email="a@b.fr" />);
     expect(posthog.identify).toHaveBeenCalledWith("42", { email: "a@b.fr" });
+  });
+
+  it("IdentifyUser ne réidentifie pas un apprenant déjà identifié", () => {
+    posthog.get_distinct_id.mockReturnValueOnce("42");
+    render(<IdentifyUser id={42} email="a@b.fr" />);
+    expect(posthog.identify).not.toHaveBeenCalled();
   });
 
   it("TrackCourseView capture course_viewed une seule fois (StrictMode)", () => {
