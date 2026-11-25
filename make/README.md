@@ -90,7 +90,7 @@ provisionné s'arrête ici : pas de doublon, pas de boucle.
   | Champ | Valeur |
   |---|---|
   | `email` | `{{lower(trim(3.Email))}}` |
-  | `first_name` | `{{3.Prénom}}` |
+  | `first_name` | ``{{3.`Prénom`}}`` (mappe le champ depuis le panneau : Make ajoute les backticks) |
   | `last_name` | `{{3.Nom}}` |
   | `course_slug` | `{{first(3.Slug)}}` |
   | `airtable_record_id` | `{{3.id}}` |
@@ -109,8 +109,20 @@ Clic droit sur le module 4 → **Add error handler** :
    - `Erreur de synchro` : `{{formatDate(now; "DD/MM/YYYY HH:mm")}} : {{4.error.message}}`.
 2. **Commit** : le run s'arrête proprement, et ce qui a été fait est gardé.
 
-Cas couverts : formation sans slug ou inconnue dans Xano (404), clé interne refusée (401),
-Xano injoignable.
+Cas couverts : slug absent (400) ou inconnu dans Xano (404), clé interne refusée (401),
+`FRONT_URL` non réglé dans Xano (500), Xano injoignable.
+
+### Autres gestions d'erreur
+
+- **Module 3 (Get a record)** → error handler **Ignore**. Un `record_id` invalide arrête
+  le run sans erreur. Il n'y a pas de record où écrire l'erreur.
+- **Module 6 (Gmail)** → error handler :
+  1. **Airtable → Update a record**, Record ID `{{3.id}}`, `Erreur de synchro` :
+     `{{formatDate(now; "DD/MM/YYYY HH:mm")}} : email de bienvenue non envoyé : {{6.error.message}}`.
+  2. **Commit**.
+
+  Le candidat a alors son `Xano user id`, mais pas d'email. Pour renvoyer le lien, vide
+  `Xano user id` et re-clique **Provisionner**.
 
 ### 5. Airtable → Update a record
 
@@ -125,7 +137,8 @@ Le record **sort** de la vue `À provisionner`.
 
 - `{{4.data.activation_url}}` *Exists*.
 
-Si le compte est déjà activé, aucun email n'est envoyé.
+Si le compte est déjà activé, aucun email n'est envoyé. Le plan prévoyait un Router. Avec une
+seule branche, un filtre suffit et fait la même chose.
 
 ### 6. Gmail → Send an email
 
@@ -135,7 +148,7 @@ Si le compte est déjà activé, aucun email n'est envoyé.
 - Body type : **Raw HTML**. Content :
 
   ```html
-  <p>Bonjour {{3.Prénom}},</p>
+  <p>Bonjour {{3.`Prénom`}},</p>
   <p>Votre inscription est confirmée. Activez votre accès en choisissant votre mot de passe :</p>
   <p><a href="{{4.data.activation_url}}">Activer mon compte</a></p>
   <p>Ce lien est valable 7 jours.</p>
@@ -144,6 +157,10 @@ Si le compte est déjà activé, aucun email n'est envoyé.
 ### Réglages du scénario
 
 - **Scheduling** : *Immediately as data arrives*.
+- **Scenario settings → Sequential processing** : **Yes**. Un double clic sur
+  `Provisionner` lancerait sinon 2 runs en parallèle. Les deux passeraient le filtre, et les
+  deux appelleraient Xano : 2 emails, et le premier lien d'activation deviendrait invalide.
+  En séquentiel, le second run voit `Xano user id` rempli et s'arrête au filtre.
 - Active le scénario (**ON**).
 
 ---
@@ -179,6 +196,8 @@ Déclencheur : Xano, à chaque **nouveau** module terminé d'une inscription li�
 - Record ID : `{{1.enrollment_airtable_record_id}}`.
 - `Progression` : `{{1.progress / 100}}`. C'est un champ pourcentage : 0,4 s'affiche 40 %.
 - `Dernière activité` : `{{now}}`.
+- Error handler : **Ignore**. Si le record est supprimé, ou si Airtable répond 429, le run
+  s'arrête sans erreur. La progression reste juste dans Xano, la source de vérité.
 
 ### Réglages du scénario
 
@@ -210,6 +229,10 @@ viendra en Task 10. Xano construit le lien d'activation à partir de cette varia
 3. Re-clique **Provisionner**.
    - Attendu : le filtre `À provisionner` arrête le run. Rien n'est dupliqué, aucun email ne
      part.
+4. Chemin d'erreur : sur un candidat de test (`Inscrit`, `Xano user id` vide), choisis une
+   `Formation` dont le `Slug` n'existe pas dans Xano, puis clique **Provisionner**.
+   - Attendu : `Erreur de synchro` contient la date et le message d'erreur de Xano.
+   - Attendu : `Xano user id` reste vide.
 
 Pour renvoyer un lien d'activation, vide `Xano user id` dans `Grid view`, puis re-clique
 **Provisionner**. Tant que le compte n'est pas activé, Xano génère un nouveau lien.
