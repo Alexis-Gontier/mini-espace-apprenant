@@ -1,0 +1,46 @@
+id,course_id,position,title,content
+1,1,1,Qu'est-ce qu'un scénario ?,"Un **scénario** Make est une suite de modules qui s'exécutent dans l'ordre. Chaque module fait une seule chose : lire une donnée, la transformer ou l'envoyer ailleurs.
+
+Le premier module est toujours un **déclencheur**. Il décide quand le scénario démarre : à heure fixe, à la réception d'un webhook ou quand une donnée change dans une application.
+
+Retenez la règle : un scénario = un déclencheur + des actions. Tout le reste découle de cette idée."
+2,1,2,Déclencheurs : polling ou instantané,"Un déclencheur en **polling** interroge une application à intervalle régulier. Chaque vérification consomme des opérations, même quand il n'y a rien de nouveau.
+
+Un déclencheur **instantané** (webhook) attend qu'on l'appelle. Il réagit tout de suite et ne consomme rien tant qu'il ne reçoit pas de données.
+
+Quand l'application le permet, préférez l'instantané : c'est plus rapide et plus économe."
+3,1,3,Mapper les données,"Le **mapping** consiste à brancher la sortie d'un module sur l'entrée du suivant. Make affiche les champs disponibles ; il suffit de les glisser.
+
+Les fonctions intégrées transforment les valeurs au passage : mettre en minuscules, formater une date, calculer un pourcentage.
+
+Testez chaque module avec *Run once* avant d'ajouter le suivant. Vous verrez exactement ce qui entre et ce qui sort."
+4,1,4,Routeurs et filtres,"Un **filtre** se place entre deux modules. Si la condition est fausse, la suite du scénario ne s'exécute pas pour cet élément.
+
+Un **routeur** sépare le flux en plusieurs branches. Chaque branche a son propre filtre et ses propres actions.
+
+Combinez les deux pour gérer des cas différents sans dupliquer vos scénarios."
+5,1,5,Gérer les erreurs,"Un scénario finit toujours par rencontrer une erreur : une API indisponible, une donnée manquante, une limite atteinte.
+
+Ajoutez un **gestionnaire d'erreur** sur les modules sensibles. La directive *Resume* continue avec une valeur de secours, *Commit* arrête proprement, *Break* met l'exécution de côté pour la rejouer.
+
+Notez aussi l'erreur là où l'équipe la verra, par exemple dans un champ de votre back-office."
+6,2,1,Comment fonctionne un LLM,"Un **LLM** prédit la suite la plus probable d'un texte. Il ne consulte pas une base de faits : il génère une réponse plausible à partir de ce qu'il a appris.
+
+Cela explique sa force, rédiger, résumer, reformuler, et sa faiblesse : il peut affirmer une erreur avec assurance.
+
+Gardez ce modèle en tête : vous dialoguez avec un excellent rédacteur, pas avec une encyclopédie infaillible."
+7,2,2,Écrire un bon prompt,"Un bon prompt donne du **contexte** : qui vous êtes, pour qui est le résultat, à quoi il servira.
+
+Il précise la **forme attendue** : longueur, ton, format (liste, tableau, email). Un exemple vaut souvent mieux qu'une longue explication.
+
+Itérez. Si la réponse ne convient pas, dites ce qui ne va pas plutôt que de tout reformuler."
+8,2,3,Cas d'usage métier,"Les gains les plus rapides viennent des tâches répétitives : résumer des réunions, rédiger des premières versions, trier des demandes entrantes.
+
+Commencez par une tâche que vous faites chaque semaine. Mesurez le temps avant et après.
+
+Quand un usage fonctionne, documentez le prompt pour que l'équipe le réutilise."
+9,2,4,Limites et bonnes pratiques,"Ne confiez jamais de données sensibles à un outil non validé par votre entreprise.
+
+Vérifiez les faits, les chiffres et les citations. L'IA accélère le travail ; la responsabilité du résultat reste la vôtre.
+
+Enfin, gardez un regard critique sur le ton et les biais : relisez toujours avant d'envoyer."
