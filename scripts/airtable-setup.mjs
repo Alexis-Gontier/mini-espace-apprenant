@@ -14,6 +14,13 @@ const required = [
   "AIRTABLE_DEMO_EMAIL",
 ];
 const missing = required.filter((name) => !process.env[name]);
+const workspaceId = process.env.AIRTABLE_WORKSPACE_ID ?? "";
+if (workspaceId && !/^wsp[A-Za-z0-9]{14}$/.test(workspaceId)) {
+  console.error(
+    `AIRTABLE_WORKSPACE_ID invalide : attendu « wsp » + 14 caractères (17 au total), reçu ${workspaceId.length} caractères. Vérifie qu'il n'y a ni espace, ni guillemet, ni caractère en trop.`,
+  );
+  process.exit(1);
+}
 if (missing.length > 0) {
   console.error(`Variables manquantes : ${missing.join(", ")}`);
   process.exit(1);
@@ -45,7 +52,7 @@ async function api(method, path, body) {
         ? error
         : `${error?.type ?? ""} ${error?.message ?? ""}`,
     );
-    process.exit(1);
+    throw new Error("Appel Airtable refusé (détail ci-dessus).");
   }
   return data;
 }

@@ -22,7 +22,7 @@ async function get(path) {
   const data = await res.json().catch(() => null);
   if (!res.ok) {
     console.error(`GET ${path} → HTTP ${res.status}`, data?.error ?? "");
-    process.exit(1);
+    throw new Error("Appel Airtable refusé (détail ci-dessus).");
   }
   return data;
 }
