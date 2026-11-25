@@ -21,6 +21,21 @@ describe("scrubEvent", () => {
     expect(scrubbed?.properties.slug).toBe("automatiser-avec-make");
   });
 
+  it("masque le token dans les tableaux, $set, objets sans prototype et URL", () => {
+    const event = {
+      event: "x",
+      properties: {
+        list: ["/activate?token=abc-123"],
+        bare: Object.assign(Object.create(null), {
+          u: "/activate?token=abc-123",
+        }),
+        url: new URL("http://localhost:3000/activate?token=abc-123"),
+      },
+      $set: { url: "/activate?token=abc-123" },
+    };
+    expect(JSON.stringify(scrubEvent(event))).not.toContain("abc-123");
+  });
+
   it("garde intacts les objets non simples (Date du timestamp)", () => {
     const timestamp = new Date("2026-11-25T21:00:00Z");
     const event = { event: "course_viewed", timestamp, properties: {} };

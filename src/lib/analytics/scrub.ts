@@ -12,6 +12,8 @@ function scrub(value: unknown): unknown {
   if (typeof value === "string")
     return value.replace(TOKEN_PARAM, "$1<MASKED>");
   if (Array.isArray(value)) return value.map(scrub);
+  // Une URL est sérialisée en `href` par JSON.stringify : on masque ce texte.
+  if (value instanceof URL) return scrub(value.href);
   // Seulement les objets simples : une Date (le `timestamp` de l'event) deviendrait `{}`,
   // et PostHog rejetterait tout le lot (HTTP 400).
   if (isPlainObject(value)) {
