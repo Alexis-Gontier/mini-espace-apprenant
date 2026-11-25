@@ -50,3 +50,9 @@ profile.yaml
 
 # Playwright MCP (snapshots, logs)
 .playwright-mcp/
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
