@@ -43,9 +43,19 @@
       "Read(**/.env.*.local)",
       "Edit(**/.env)",
       "Edit(**/.env.local)",
-      "Edit(**/.env.*.local)"
+      "Edit(**/.env.*.local)",
+      "mcp__make__scenario_delete"
+    ],
+    "ask": [
+      "mcp__make__scenario_create",
+      "mcp__make__scenario_patch",
+      "mcp__make__scenario_activate",
+      "mcp__make__scenario_deactivate",
+      "mcp__make__scenario_run",
+      "mcp__make__connection_create"
     ]
   },
+  "enabledMcpjsonServers": ["xano", "make"],
   "hooks": {
     "PreToolUse": [
       {

@@ -66,6 +66,14 @@ pas dans `xano/`, `make/` ou `airtable/`, puis **arrête-toi et attends que le d
 avant de vérifier. Les blueprints Make commités ne contiennent jamais d'URL de webhook ni de clé
 (`"<REDACTED>"`).
 
+### Serveurs MCP (`.mcp.json`)
+
+- `xano` (`@xano/developer-mcp`, version épinglée) : doc XanoScript / Meta API et validation.
+  N'accède pas au workspace. Sert à écrire des guides Xano exacts.
+- `make` (`https://mcp.make.com/claude`, OAuth) : lire, lancer et déboguer les scénarios.
+  Le dev construit les scénarios à la main : n'utilise create/patch/activate/run qu'à sa
+  demande (ils demandent confirmation). `scenario_delete` est interdit.
+
 ## Secrets
 
 Ne lis jamais `.env.local` ni aucun `.env` autre que `.env.example`. Si une valeur est

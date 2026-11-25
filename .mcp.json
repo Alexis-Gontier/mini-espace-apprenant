@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "xano": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@xano/developer-mcp@2.2.6"]
+    },
+    "make": {
+      "type": "http",
+      "url": "https://mcp.make.com/claude"
+    }
+  }
+}
