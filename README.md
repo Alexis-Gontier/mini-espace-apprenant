@@ -1,36 +1,100 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mini Espace Apprenant
 
-## Getting Started
+Clone réduit d'un espace apprenant de formation en ligne, construit sur une stack
+Next.js + no-code (Xano, Airtable, Make, PostHog). Les ops gèrent les candidats dans
+Airtable. Un clic les provisionne dans Xano et leur envoie un lien d'activation. La
+progression de l'apprenant remonte ensuite toute seule dans Airtable.
 
-First, run the development server:
+## Architecture
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+ Ops ──▶ Airtable ──(Make sc.1)──▶ Xano ◀──REST── Next.js (Vercel) ◀── Apprenant
+            ▲                        │                    │
+            └──────(Make sc.2)───────┘ webhook            └──▶ PostHog
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Brique | Rôle |
+|---|---|
+| **Xano** | Source de vérité : apprenants, formations, modules, inscriptions, progression. Auth JWT. Endpoints REST : group `app` pour Next, group `internal` pour Make et les tests, protégé par le header `X-Internal-Key`. |
+| **Airtable** | Back-office des ops : pipeline candidats, suivi de progression. Les ops n'accèdent jamais à Xano. |
+| **Make** | Colle entre Airtable et Xano, plus les emails. Sc1 : provisionnement. Sc2 : remontée de progression. |
+| **Next.js** | Interface apprenant : activation, login, dashboard, page formation. Ne parle **qu'à Xano**, côté serveur. Jamais à Airtable ni à Make. |
+| **PostHog** | Analytics produit : `login`, `course_viewed`, `module_completed`. |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Setup local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Prérequis : Node 20.12+ (les scripts utilisent `process.loadEnvFile`), pnpm.
 
-## Learn More
+```
+cp .env.example .env.local      # puis remplir les valeurs
+pnpm i
+pnpm dev                        # http://localhost:3000
+```
 
-To learn more about Next.js, take a look at the following resources:
+`.env.example` décrit chaque variable. `.env.local` n'est jamais commité. Pour l'e2e, lance
+une fois `pnpm exec playwright install chromium`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Commandes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Commande | Rôle |
+|---|---|
+| `pnpm dev` | Serveur local sur le port 3000 |
+| `pnpm build` | Build de prod |
+| `pnpm lint` / `pnpm format` | Biome : vérification / correction |
+| `pnpm typecheck` | `next typegen` + `tsc --noEmit` |
+| `pnpm test` | Tests unitaires (Vitest) |
+| `pnpm test:contract` | Tests de contrat contre le vrai Xano |
+| `pnpm e2e` | Parcours apprenant (Playwright, local uniquement, ~1 min) |
+| `pnpm knip` | Code et dépendances inutilisés |
+| `pnpm xano:push` | Pousse le backend XanoScript (`xano/`) |
+| `pnpm airtable:setup` / `airtable:check` | Crée / vérifie la base Airtable |
 
-## Deploy on Vercel
+Avant toute PR : `pnpm lint && pnpm typecheck && pnpm test && pnpm knip`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Versionner du no-code
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Xano, Make et Airtable ne vivent pas dans Git. Le repo garde de quoi les relire et les
+reconstruire :
+
+- [`xano/`](xano/) : tables, endpoints et fonctions en XanoScript, poussés avec la CLI Xano.
+- [`airtable/`](airtable/) : structure de la base, et un script qui la crée via l'API.
+- [`make/`](make/) : guide module par module des deux scénarios, et blueprints exportés.
+  Les URL de webhook et les clés sont remplacées par `<REDACTED>`.
+- [`posthog/`](posthog/) : events suivis et données protégées.
+
+## Script de démo
+
+Prérequis : un candidat dans Airtable avec ton email, et les deux scénarios Make actifs.
+
+1. **Airtable.** Dans la table `Candidats`, le candidat est au statut `Inscrit`, avec une
+   formation. Il apparaît dans la vue `À provisionner`.
+2. **Provisionner.** Clic sur le bouton `Provisionner`. La page affiche « Provisionnement
+   lancé ». Dans Airtable, `Xano user id` se remplit et le candidat sort de la vue.
+3. **Email.** L'email « Bienvenue sur votre Espace Apprenant » arrive, avec le lien
+   d'activation.
+4. **Activation.** Le lien ouvre `/activate`. On choisit un mot de passe et on arrive sur
+   « Mes formations », la formation à 0 %.
+5. **Module terminé.** On ouvre la formation, puis « Marquer comme terminé » : la
+   progression passe à 20 %.
+6. **Retour dans les outils.** Dans Airtable, vue `Suivi progression` : `Progression` et
+   `Dernière activité` sont à jour en quelques secondes. Dans PostHog, **Activity** montre
+   les events `login`, `course_viewed` et `module_completed` de l'apprenant.
+
+Bonus : re-cliquer `Provisionner` ne fait rien. Le filtre de Make arrête le run : pas de
+doublon, pas de second email.
+
+## Limites connues
+
+- **Free tiers partout.**
+  - Xano renvoie 429 au-delà d'environ 10 requêtes / 20 s. Des clics très rapprochés
+    affichent alors « Service indisponible, réessayez dans un instant. ».
+  - Make est limité à environ 1 000 opérations par mois, et Airtable à 1 000 records par
+    base et 5 requêtes / s.
+  - Vercel est en plan Hobby.
+- **Pas de renvoi automatique de lien.** Le lien d'activation expire au bout de 7 jours.
+  Pour en renvoyer un, un ops vide `Xano user id` dans Airtable, puis re-clique
+  `Provisionner`.
+- **Une ligne `Candidats` = une personne × une formation.** Pour inscrire quelqu'un à une
+  seconde formation, il faut une seconde ligne.
+- **L'e2e tourne en local uniquement**, contre le vrai Xano, avec des pauses pour le rate
+  limit. La CI lance lint, typecheck, tests unitaires et knip.
