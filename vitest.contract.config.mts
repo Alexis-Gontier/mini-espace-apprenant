@@ -13,8 +13,8 @@ export default defineConfig({
   test: {
     ...baseConfig.test,
     include: ["src/**/*.contract.ts"],
-    testTimeout: 20_000,
-    hookTimeout: 20_000,
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
     fileParallelism: false,
   },
 });

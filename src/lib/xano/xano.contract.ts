@@ -1,7 +1,19 @@
 // Tests de contrat : vérifient que le vrai Xano respecte ce qu'attend le client.
 // Prérequis : Xano configuré (xano/README.md) et .env.local rempli.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { XanoError, xano } from "./client";
+
+// Le plan Free de Xano limite le débit (429 au-delà d'environ 10 requêtes / 20 s).
+// On espace donc chaque requête, celles du client comme celles du test.
+const MIN_INTERVAL_MS = 2_100;
+const realFetch = globalThis.fetch;
+let nextSlot = 0;
+vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+  const wait = nextSlot - Date.now();
+  nextSlot = Math.max(Date.now(), nextSlot) + MIN_INTERVAL_MS;
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  return realFetch(...args);
+});
 
 function requireEnv(name: string): string {
   const value = process.env[name];
