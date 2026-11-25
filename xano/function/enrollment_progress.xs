@@ -27,4 +27,5 @@ function "enrollment_progress" {
     }
   }
   response = $progress
+  guid = "p7ArsRul6cQBXI4HXImt71t5aLU"
 }

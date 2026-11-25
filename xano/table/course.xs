@@ -11,4 +11,5 @@ table "course" {
     {type: "primary", field: [{name: "id"}]}
     {type: "btree|unique", field: [{name: "slug"}]}
   ]
+  guid = "P1A8QHZ18ovzlaC_nSGrHFFjkgQ"
 }

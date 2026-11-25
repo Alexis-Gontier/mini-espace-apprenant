@@ -38,4 +38,5 @@ query "me/courses" verb=GET {
     }
   }
   response = $courses
+  guid = "eXoqypofwyTRG8vyxggcRjL2UE4"
 }

@@ -39,4 +39,5 @@ query "auth/activate" verb=POST {
     } as $token
   }
   response = {authToken: $token}
+  guid = "XrZQONZcVG8_8B66ZaJJNlhywIw"
 }

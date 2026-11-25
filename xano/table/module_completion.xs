@@ -14,4 +14,5 @@ table "module_completion" {
     {type: "primary", field: [{name: "id"}]}
     {type: "btree|unique", field: [{name: "user_id"}, {name: "module_id"}]}
   ]
+  guid = "zgX3mJNtelNNK_zQtTsI9kWNo1U"
 }

@@ -34,4 +34,5 @@ query "auth/login" verb=POST {
     } as $token
   }
   response = {authToken: $token}
+  guid = "s-VXh6Coh3gSVj3PcTgzpi72834"
 }

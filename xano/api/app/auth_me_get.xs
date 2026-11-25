@@ -15,4 +15,5 @@ query "auth/me" verb=GET {
     first_name: $user.first_name
     last_name : $user.last_name
   }
+  guid = "iDwqfiWeOlXmivTGVfJhZDy_EUM"
 }

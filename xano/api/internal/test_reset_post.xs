@@ -52,4 +52,5 @@ query "test/reset" verb=POST {
     }
   }
   response = {reset: true, deleted_completions: $completions|count}
+  guid = "J--gQRkGQn9bzsSxIuC7IjpPQFs"
 }

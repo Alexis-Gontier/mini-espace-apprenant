@@ -65,4 +65,5 @@ query "courses/{slug}" verb=GET {
     status     : $enrollment.status
     modules    : $module_list
   }
+  guid = "ArYpsqWXiPRinwtO7YareYc2gwA"
 }

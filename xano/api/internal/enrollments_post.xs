@@ -119,4 +119,5 @@ query "enrollments" verb=POST {
     enrollment_id : $enrollment.id
     activation_url: $activation_url
   }
+  guid = "Bz-hsQzXCMb1TDJjbV360s0ZyxM"
 }

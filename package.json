@@ -12,7 +12,7 @@
     "test": "vitest run",
     "knip": "knip",
     "test:contract": "vitest run --config vitest.contract.config.mts",
-    "xano:push": "xano workspace push -d xano -i \"table/**\" -i \"function/**\" -i \"api/**\"",
+    "xano:push": "xano workspace push -d xano",
     "xano:test-user": "node scripts/create-test-user.mjs"
   },
   "dependencies": {

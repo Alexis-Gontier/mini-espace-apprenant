@@ -16,4 +16,5 @@ table "user" {
     {type: "btree|unique", field: [{name: "email"}]}
     {type: "btree", field: [{name: "activation_token"}]}
   ]
+  guid = "oCt-a97--3yfYsXnKJCeAzXEmAA"
 }

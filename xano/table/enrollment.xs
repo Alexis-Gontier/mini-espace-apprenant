@@ -19,4 +19,5 @@ table "enrollment" {
     {type: "primary", field: [{name: "id"}]}
     {type: "btree|unique", field: [{name: "user_id"}, {name: "course_id"}]}
   ]
+  guid = "D3DxV3dMBPE7RCM14C80NmPPgEo"
 }

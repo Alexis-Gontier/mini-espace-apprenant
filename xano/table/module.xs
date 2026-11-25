@@ -14,4 +14,5 @@ table "module" {
     {type: "primary", field: [{name: "id"}]}
     {type: "btree", field: [{name: "course_id"}, {name: "position"}]}
   ]
+  guid = "hoP9RpSiLkNF2nuM9yohZi2X0kM"
 }
