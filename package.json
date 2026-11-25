@@ -13,7 +13,9 @@
     "knip": "knip",
     "test:contract": "vitest run --config vitest.contract.config.mts",
     "xano:push": "xano workspace push -d xano",
-    "xano:test-user": "node scripts/create-test-user.mjs"
+    "xano:test-user": "node scripts/create-test-user.mjs",
+    "airtable:setup": "node scripts/airtable-setup.mjs",
+    "airtable:check": "node scripts/airtable-check.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
