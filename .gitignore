@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Xano CLI
 profile.yaml
+
+# Playwright MCP (snapshots, logs)
+.playwright-mcp/

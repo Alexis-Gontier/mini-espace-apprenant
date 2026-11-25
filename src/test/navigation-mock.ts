@@ -8,3 +8,14 @@ export class RedirectError extends Error {
 export function redirect(url: string): never {
   throw new RedirectError(url);
 }
+
+// `notFound` de Next lève aussi une erreur : idem.
+export class NotFoundError extends Error {
+  constructor() {
+    super("NEXT_NOT_FOUND");
+  }
+}
+
+export function notFound(): never {
+  throw new NotFoundError();
+}

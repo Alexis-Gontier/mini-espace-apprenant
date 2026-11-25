@@ -1,9 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const store = { get: vi.fn(), set: vi.fn() };
+const store = { get: vi.fn(), set: vi.fn(), delete: vi.fn() };
 vi.mock("next/headers", () => ({ cookies: async () => store }));
 
-import { getSessionToken, SESSION_COOKIE, setSessionToken } from "./session";
+import {
+  clearSessionToken,
+  getSessionToken,
+  SESSION_COOKIE,
+  setSessionToken,
+} from "./session";
 
 describe("session", () => {
   beforeEach(() => {
@@ -39,5 +44,10 @@ describe("session", () => {
     vi.stubEnv("NODE_ENV", "production");
     await setSessionToken("t");
     expect(store.set.mock.calls[0][2]).toMatchObject({ secure: true });
+  });
+
+  it("clearSessionToken supprime le cookie", async () => {
+    await clearSessionToken();
+    expect(store.delete).toHaveBeenCalledWith("ema_session");
   });
 });
