@@ -23,3 +23,9 @@ export async function setSessionToken(token: string): Promise<void> {
     maxAge: SESSION_MAX_AGE_SECONDS,
   });
 }
+
+// À appeler uniquement depuis une Server Action ou un Route Handler.
+export async function clearSessionToken(): Promise<void> {
+  const store = await cookies();
+  store.delete(SESSION_COOKIE);
+}
