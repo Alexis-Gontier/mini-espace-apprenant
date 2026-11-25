@@ -1,9 +1,8 @@
 # Mini Espace Apprenant
 
-Clone réduit d'un espace apprenant de formation en ligne, construit sur une stack
-Next.js + no-code (Xano, Airtable, Make, PostHog). Les ops gèrent les candidats dans
-Airtable. Un clic les provisionne dans Xano et leur envoie un lien d'activation. La
-progression de l'apprenant remonte ensuite toute seule dans Airtable.
+Espace apprenant de formation en ligne : Next.js + no-code (Xano, Airtable, Make, PostHog).
+Dans Airtable, un clic des ops provisionne l'apprenant dans Xano et lui envoie son lien.
+Sa progression remonte ensuite toute seule dans Airtable.
 
 ## Architecture
 
@@ -47,7 +46,8 @@ une fois `pnpm exec playwright install chromium`.
 | `pnpm e2e` | Parcours apprenant (Playwright, local uniquement, ~1 min) |
 | `pnpm knip` | Code et dépendances inutilisés |
 | `pnpm xano:push` | Pousse le backend XanoScript (`xano/`) |
-| `pnpm airtable:setup` / `airtable:check` | Crée / vérifie la base Airtable |
+| `pnpm xano:test-user` | Crée le user de test Xano (tests de contrat et e2e) |
+| `pnpm airtable:setup` / `pnpm airtable:check` | Crée / vérifie la base Airtable |
 
 Avant toute PR : `pnpm lint && pnpm typecheck && pnpm test && pnpm knip`.
 
@@ -57,7 +57,8 @@ Xano, Make et Airtable ne vivent pas dans Git. Le repo garde de quoi les relire 
 reconstruire :
 
 - [`xano/`](xano/) : tables, endpoints et fonctions en XanoScript, poussés avec la CLI Xano.
-- [`airtable/`](airtable/) : structure de la base, et un script qui la crée via l'API.
+- [`airtable/`](airtable/) : structure de la base. Le script `scripts/airtable-setup.mjs` la
+  crée via l'API, et `scripts/airtable-check.mjs` la vérifie.
 - [`make/`](make/) : guide module par module des deux scénarios, et blueprints exportés.
   Les URL de webhook et les clés sont remplacées par `<REDACTED>`.
 - [`posthog/`](posthog/) : events suivis et données protégées.
@@ -80,7 +81,8 @@ Prérequis : un candidat dans Airtable avec ton email, et les deux scénarios Ma
    `Dernière activité` sont à jour en quelques secondes. Dans PostHog, **Activity** montre
    les events `login`, `course_viewed` et `module_completed` de l'apprenant.
 
-Bonus : re-cliquer `Provisionner` ne fait rien. Le filtre de Make arrête le run : pas de
+Bonus : re-cliquer `Provisionner` (depuis `Grid view` ou `Suivi progression`, puisque le
+candidat a quitté `À provisionner`) ne fait rien. Le filtre de Make arrête le run : pas de
 doublon, pas de second email.
 
 ## Limites connues
@@ -92,8 +94,9 @@ doublon, pas de second email.
     base et 5 requêtes / s.
   - Vercel est en plan Hobby.
 - **Pas de renvoi automatique de lien.** Le lien d'activation expire au bout de 7 jours.
-  Pour en renvoyer un, un ops vide `Xano user id` dans Airtable, puis re-clique
-  `Provisionner`.
+  Tant que le compte n'est pas activé, un ops peut en renvoyer un : il vide `Xano user id`
+  dans `Grid view`, puis re-clique `Provisionner`. Une fois le compte activé, Xano n'en
+  génère plus.
 - **Une ligne `Candidats` = une personne × une formation.** Pour inscrire quelqu'un à une
   seconde formation, il faut une seconde ligne.
 - **L'e2e tourne en local uniquement**, contre le vrai Xano, avec des pauses pour le rate
