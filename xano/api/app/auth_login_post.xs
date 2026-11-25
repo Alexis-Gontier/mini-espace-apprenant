@@ -2,7 +2,8 @@ query "auth/login" verb=POST {
   api_group = "app"
   auth = "none"
   input {
-    email email filters=trim|lower
+    // text (pas email) : un email mal formé doit donner 401, comme un mauvais identifiant.
+    text email filters=trim|lower
     text password { sensitive = true }
   }
   stack {

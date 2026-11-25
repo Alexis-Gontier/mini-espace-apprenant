@@ -8,12 +8,29 @@ import { XanoError, xano } from "./client";
 const MIN_INTERVAL_MS = 2_100;
 const realFetch = globalThis.fetch;
 let nextSlot = 0;
+let throttled = true;
 vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+  if (!throttled) return realFetch(...args);
   const wait = nextSlot - Date.now();
   nextSlot = Math.max(Date.now(), nextSlot) + MIN_INTERVAL_MS;
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   return realFetch(...args);
 });
+
+// Lance des requêtes vraiment simultanées (double clic), puis rétablit l'espacement.
+// La pause préalable laisse la fenêtre du rate limit se vider : la rafale passe sans 429.
+const BURST_COOLDOWN_MS = 6_000;
+async function concurrently<T>(calls: (() => Promise<T>)[]): Promise<T[]> {
+  const wait = nextSlot - Date.now() + BURST_COOLDOWN_MS;
+  if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  throttled = false;
+  try {
+    return await Promise.all(calls.map((call) => call()));
+  } finally {
+    throttled = true;
+    nextSlot = Date.now() + calls.length * MIN_INTERVAL_MS;
+  }
+}
 
 function requireEnv(name: string): string {
   const value = process.env[name];
@@ -23,6 +40,7 @@ function requireEnv(name: string): string {
 
 const email = requireEnv("E2E_EMAIL");
 const password = requireEnv("E2E_PASSWORD");
+const appBase = requireEnv("XANO_BASE_URL").replace(/\/$/, "");
 const internalBase = requireEnv("XANO_INTERNAL_BASE_URL").replace(/\/$/, "");
 const internalKey = requireEnv("INTERNAL_KEY");
 
@@ -30,6 +48,22 @@ function resetTestUser(key: string | null = internalKey) {
   return fetch(`${internalBase}/test/reset`, {
     method: "POST",
     headers: key ? { "X-Internal-Key": key } : {},
+  });
+}
+
+function provisionTestUser(key: string | null = internalKey) {
+  return fetch(`${internalBase}/enrollments`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(key ? { "X-Internal-Key": key } : {}),
+    },
+    body: JSON.stringify({
+      email: email,
+      first_name: "Test",
+      last_name: "E2E",
+      course_slug: "automatiser-avec-make",
+    }),
   });
 }
 
@@ -118,7 +152,67 @@ describe("contrat Xano", () => {
     ).toBe(400);
   });
 
+  it("double clic simultané → une seule completion", async () => {
+    expect((await resetTestUser()).status).toBe(200);
+    const course = await xano.course(token, "automatiser-avec-make");
+    const first = course.modules[0];
+
+    const results = await concurrently([
+      () => xano.completeModule(token, first.id),
+      () => xano.completeModule(token, first.id),
+    ]);
+    for (const result of results) {
+      expect(result).toEqual({ progress: 20, course_completed: false });
+    }
+
+    const reset = await resetTestUser();
+    expect(await reset.json()).toMatchObject({ deleted_completions: 1 });
+  });
+
+  it("terminer tous les modules → 100 % et formation terminée", async () => {
+    const course = await xano.course(token, "automatiser-avec-make");
+    let last = { progress: 0, course_completed: false };
+    for (const module of course.modules) {
+      last = await xano.completeModule(token, module.id);
+    }
+    expect(last).toEqual({ progress: 100, course_completed: true });
+
+    const courses = await xano.myCourses(token);
+    expect(
+      courses.find((c) => c.slug === "automatiser-avec-make"),
+    ).toMatchObject({ progress: 100, status: "completed" });
+  });
+
+  it("activate avec un mot de passe trop court → 400", async () => {
+    const res = await fetch(`${appBase}/auth/activate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: "token-inconnu", password: "court" }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({
+      message: "Password must be at least 8 characters",
+    });
+  });
+
+  it("enrollments est idempotent pour un compte déjà activé", async () => {
+    const first = await provisionTestUser();
+    const second = await provisionTestUser();
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    const a = await first.json();
+    const b = await second.json();
+    expect(b).toEqual(a);
+    expect(a.activation_url).toBeNull();
+  });
+
   it("API interne sans clé → 401", async () => {
     expect((await resetTestUser(null)).status).toBe(401);
+    expect((await provisionTestUser(null)).status).toBe(401);
+  });
+
+  it("API interne avec une mauvaise clé → 401", async () => {
+    expect((await resetTestUser("mauvaise-cle")).status).toBe(401);
+    expect((await provisionTestUser("mauvaise-cle")).status).toBe(401);
   });
 });

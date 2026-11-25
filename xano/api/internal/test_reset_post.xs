@@ -4,14 +4,7 @@ query "test/reset" verb=POST {
   input {
   }
   stack {
-    var $internal_key {
-      value = ($env.$http_headers|get:"x-internal-key") ?? ($env.$http_headers|get:"X-Internal-Key")
-    }
-
-    precondition ($internal_key != null && $internal_key == $env.INTERNAL_KEY) {
-      error_type = "unauthorized"
-      error = "Invalid internal key"
-    }
+    function.run "require_internal_key" as $internal_key_ok
 
     // Uniquement le user de test : jamais un vrai apprenant.
     db.get "user" {

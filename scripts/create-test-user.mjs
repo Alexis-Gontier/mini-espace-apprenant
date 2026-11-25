@@ -5,8 +5,7 @@
 // Lancement : pnpm xano:test-user
 import { existsSync } from "node:fs";
 
-const localEnvFile = [".env", "local"].join(".");
-if (existsSync(localEnvFile)) process.loadEnvFile(localEnvFile);
+if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
 const required = [
   "XANO_BASE_URL",
@@ -18,6 +17,12 @@ const required = [
 const missing = required.filter((name) => !process.env[name]);
 if (missing.length > 0) {
   console.error(`Variables manquantes : ${missing.join(", ")}`);
+  process.exit(1);
+}
+
+// internal/test/reset ne remet à zéro que test@example.com (en dur dans Xano).
+if (process.env.E2E_EMAIL !== "test@example.com") {
+  console.error("E2E_EMAIL doit valoir test@example.com.");
   process.exit(1);
 }
 

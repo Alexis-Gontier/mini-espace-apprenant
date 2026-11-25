@@ -11,6 +11,7 @@ construire : on y vérifie le résultat.
 |---|---|
 | `table/*.xs` | Les 5 tables (`user`, `course`, `module`, `enrollment`, `module_completion`). |
 | `function/enrollment_progress.xs` | Calcul de la progression (0 à 100). |
+| `function/require_internal_key.xs` | Vérifie le header `X-Internal-Key` de l'API `internal`. |
 | `api/app/*.xs` | API appelée par Next.js. |
 | `api/internal/*.xs` | API appelée par Make et les tests (header `X-Internal-Key`). |
 | `seed/*.csv` | Les 2 formations et leurs 9 modules, à importer. |
@@ -81,7 +82,7 @@ E2E_PASSWORD=<un mot de passe de test, 8 caractères minimum>
 
 ```
 pnpm xano:test-user     # enrollments + activate, avec E2E_PASSWORD
-pnpm test:contract      # 11 tests contre le vrai Xano
+pnpm test:contract      # 16 tests contre le vrai Xano
 ```
 
 ---
@@ -92,20 +93,20 @@ pnpm test:contract      # 11 tests contre le vrai Xano
 
 | Endpoint | Auth | Comportement |
 |---|---|---|
-| `POST auth/login` | — | Email normalisé. Mauvais email, mauvais mot de passe ou compte non activé → **401** (on ne révèle pas si l'email existe). Token valable 7 jours. |
+| `POST auth/login` | — | Email normalisé. Email mal formé, mauvais email, mauvais mot de passe ou compte non activé → **401** (on ne révèle pas si l'email existe). Token valable 7 jours. |
 | `POST auth/activate` | — | Mot de passe < 8 caractères, token inconnu ou expiré → **400**. Vide le token et renvoie un `authToken` : l'apprenant est connecté dès l'activation. |
 | `GET auth/me` | user | `{ id, email, first_name, last_name }` uniquement. |
 | `GET me/courses` | user | Formations de l'apprenant avec `progress` et `status`. |
 | `GET courses/{slug}` | user | Slug inconnu → **404**, non inscrit → **403**. Modules triés par `position`, avec `completed`. |
-| `POST modules/{id}/complete` | user | Idempotent. Double clic : l'index unique rejette le 2e insert, attrapé par un `try_catch`. Passe l'inscription à `completed` à 100 %. Webhook Make seulement si la completion vient d'être créée, que l'inscription a un `airtable_record_id` et que l'URL est configurée ; un échec du webhook n'affecte jamais l'apprenant. |
+| `POST modules/{id}/complete` | user | Idempotent. Double clic : l'index unique rejette le 2e insert, attrapé par un `try_catch` qui vérifie que la completion existe bien (sinon erreur). Passe l'inscription à `completed` à 100 %. Webhook Make seulement si la completion vient d'être créée, que l'inscription a un `airtable_record_id` et que l'URL est configurée ; un échec du webhook n'affecte jamais l'apprenant. |
 
 ### API `internal` (Make, tests)
 
-Chaque endpoint commence par vérifier le header `X-Internal-Key` → **401** sinon.
+Chaque endpoint commence par la fonction `require_internal_key` : header `X-Internal-Key` absent ou faux → **401**. Si `INTERNAL_KEY` n'est pas configurée dans Xano, tout est refusé.
 
 | Endpoint | Comportement |
 |---|---|
-| `POST enrollments` | Crée ou retrouve l'user et l'inscription (idempotent). Tant que le compte n'est pas activé, génère un nouveau lien d'activation valable 7 jours (`activation_url`), sinon `null`. |
+| `POST enrollments` | Refuse (500) si `FRONT_URL` n'est pas configurée. Crée ou retrouve l'user et l'inscription (idempotent). Tant que le compte n'est pas activé, génère un nouveau lien d'activation valable 7 jours (`activation_url`), sinon `null`. |
 | `POST test/reset` | Remet à zéro **uniquement** `test@example.com` (email en dur, volontairement non paramétrable). |
 
 ## Modifier le backend

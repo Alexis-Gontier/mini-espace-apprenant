@@ -9,13 +9,14 @@ query "enrollments" verb=POST {
     text? airtable_record_id?
   }
   stack {
-    var $internal_key {
-      value = ($env.$http_headers|get:"x-internal-key") ?? ($env.$http_headers|get:"X-Internal-Key")
+    function.run "require_internal_key" as $internal_key_ok
+
+    precondition ((($env.FRONT_URL ?? "")|strlen) > 0) {
+      error = "FRONT_URL is not configured"
     }
 
-    precondition ($internal_key != null && $internal_key == $env.INTERNAL_KEY) {
-      error_type = "unauthorized"
-      error = "Invalid internal key"
+    var $has_airtable_id {
+      value = (($input.airtable_record_id ?? "")|strlen) > 0
     }
 
     db.get "course" {
@@ -71,7 +72,7 @@ query "enrollments" verb=POST {
         }
       }
 
-      elseif ($input.airtable_record_id != null) {
+      elseif ($has_airtable_id) {
         db.edit "enrollment" {
           field_name = "id"
           field_value = $enrollment.id
@@ -81,7 +82,7 @@ query "enrollments" verb=POST {
     }
 
     conditional {
-      if ($input.airtable_record_id != null) {
+      if ($has_airtable_id) {
         db.edit "user" {
           field_name = "id"
           field_value = $user.id

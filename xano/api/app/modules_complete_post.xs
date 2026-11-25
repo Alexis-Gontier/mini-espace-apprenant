@@ -49,8 +49,14 @@ query "modules/{module_id}/complete" verb=POST {
           }
 
           catch {
-            debug.log {
-              value = "module_completion already exists"
+            // On n'absorbe que le doublon : toute autre erreur d'insert remonte.
+            db.query "module_completion" {
+              where = $db.module_completion.user_id == $auth.id && $db.module_completion.module_id == $module.id
+              return = {type: "exists"}
+            } as $exists_after_error
+
+            precondition ($exists_after_error) {
+              error = "Could not save module completion"
             }
           }
         }
@@ -80,7 +86,7 @@ query "modules/{module_id}/complete" verb=POST {
     }
 
     conditional {
-      if ($created && $enrollment.airtable_record_id != null && ($webhook_url|strlen) > 0) {
+      if ($created && (($enrollment.airtable_record_id ?? "")|strlen) > 0 && ($webhook_url|strlen) > 0) {
         // Un échec du webhook ne doit jamais faire échouer la requête de l'apprenant.
         try_catch {
           try {
@@ -94,7 +100,7 @@ query "modules/{module_id}/complete" verb=POST {
                 completed_at                 : now
               }
               headers = ["Content-Type: application/json"]
-              timeout = 5
+              timeout = 3
             } as $webhook_result
           }
 
