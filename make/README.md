@@ -13,6 +13,10 @@ planification.
 Le polling (`Watch records`) est écarté. Son intervalle minimum est de 15 min en free et il
 consomme environ 2 900 opérations par mois, au-delà du quota.
 
+Les deux scénarios ont été créés avec le serveur MCP Make (`scenario_create`). Ce guide
+décrit chaque module, pour les relire ou les refaire à la main. On peut aussi les recréer
+avec **Import blueprint**, puis reconnecter les connexions et recoller l'URL Xano.
+
 Les blueprints exportés sont dans `blueprints/`. Les URL de webhook, l'URL Xano et la clé
 interne y sont remplacées par `"<REDACTED>"` ou par un placeholder `<…>`.
 
@@ -26,7 +30,7 @@ Dans Make : **Credentials → Add**. Aucune valeur ne va dans Git.
 |---|---|---|
 | `Airtable make` | Airtable, *Personal Access Token* | Le token `make` d'`airtable/README.md`, étape 6 |
 | `Xano internal` | HTTP, *API key* | Clé : `INTERNAL_KEY` de Xano. Placement : **Header**. Nom : `X-Internal-Key` |
-| `Gmail` | Gmail (OAuth Google) | Ton compte Gmail, qui envoie l'email de bienvenue |
+| `Gmail` | Gmail (OAuth Google) | Ton compte Gmail, qui envoie l'email de bienvenue. Sur l'écran Google, coche **les deux** accès (lire et envoyer). Avec « envoyer » seul, le module échoue : `[403] Request had insufficient authentication scopes.` |
 
 La clé interne vit dans une **connexion**, pas dans le module HTTP. Elle n'apparaît donc pas
 dans le blueprint exporté.
@@ -50,6 +54,8 @@ Déclencheur : le bouton `Provisionner` d'Airtable ouvre
 
 - Status : `200`.
 - Body : `Provisionnement lancé`.
+- Header : `Content-Type` = `text/plain; charset=utf-8`. Sans lui, le navigateur affiche
+  `lancÃ©`.
 
 L'ops voit cette page après son clic. Elle répond tout de suite, avant l'appel à Xano, donc
 même quand le filtre arrête le scénario.
@@ -205,10 +211,13 @@ viendra en Task 10. Xano construit le lien d'activation à partir de cette varia
    - Attendu : le filtre `À provisionner` arrête le run. Rien n'est dupliqué, aucun email ne
      part.
 
+Pour renvoyer un lien d'activation, vide `Xano user id` dans `Grid view`, puis re-clique
+**Provisionner**. Tant que le compte n'est pas activé, Xano génère un nouveau lien.
+
 ## Exporter les blueprints
 
-Pour chaque scénario : **⋯ → Export Blueprint**, puis enregistre le fichier dans
-`make/blueprints/`. Ensuite :
+Pour chaque scénario : ouvre l'éditeur (**Edit**), puis **⋮** en haut à droite →
+**Export blueprint**. Enregistre le fichier dans `make/blueprints/`. Ensuite :
 
 1. Remplace toute URL de webhook Make, l'URL Xano et toute clé par `"<REDACTED>"`.
 2. Vérifie :
