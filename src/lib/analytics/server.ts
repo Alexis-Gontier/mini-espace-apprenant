@@ -16,7 +16,7 @@ export async function captureServer(
   try {
     // Fonctions serverless de courte durée : envoi immédiat, sans file d'attente.
     const client = new PostHog(key, {
-      host: process.env.NEXT_PUBLIC_POSTHOG_HOST,
+      host: process.env.NEXT_PUBLIC_POSTHOG_HOST || "https://eu.i.posthog.com",
       flushAt: 1,
       flushInterval: 0,
     });

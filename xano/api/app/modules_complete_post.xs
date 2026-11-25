@@ -113,6 +113,6 @@ query "modules/{module_id}/complete" verb=POST {
       }
     }
   }
-  response = {progress: $progress, course_completed: $course_completed}
+  response = {progress: $progress, course_completed: $course_completed, created: $created}
   guid = "c92tVABVJ5VmdpqjGzui9OnqmjU"
 }

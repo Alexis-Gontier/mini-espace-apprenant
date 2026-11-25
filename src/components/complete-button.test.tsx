@@ -30,7 +30,8 @@ describe("CompleteButton", () => {
     let resolve: () => void = () => {};
     vi.mocked(completeModuleAction).mockReturnValue(
       new Promise((r) => {
-        resolve = () => r({ progress: 20, course_completed: false });
+        resolve = () =>
+          r({ progress: 20, course_completed: false, created: true });
       }),
     );
     render(<CompleteButton moduleId={3} slug="s" completed={false} />);

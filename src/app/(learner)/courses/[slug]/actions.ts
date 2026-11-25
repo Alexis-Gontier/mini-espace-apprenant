@@ -21,12 +21,15 @@ export async function completeModuleAction(
 
   const result = await withAuthAction(async (token) => {
     const completion = await xano.completeModule(token, input.moduleId);
-    captureAfterResponse(token, "module_completed", {
-      module_id: input.moduleId,
-      slug: input.slug,
-      progress: completion.progress,
-      course_completed: completion.course_completed,
-    });
+    // Un seul event par completion réelle, comme le webhook Make côté Xano.
+    if (completion.created) {
+      captureAfterResponse(token, "module_completed", {
+        module_id: input.moduleId,
+        slug: input.slug,
+        progress: completion.progress,
+        course_completed: completion.course_completed,
+      });
+    }
     return completion;
   });
 

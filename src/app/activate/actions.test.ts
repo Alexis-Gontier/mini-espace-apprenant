@@ -51,6 +51,8 @@ describe("activateAction", () => {
     expect(await activateAction(initial, form("12345678"))).toEqual({
       error: INVALID_LINK,
     });
+    expect(setSessionToken).not.toHaveBeenCalled();
+    expect(captureAfterResponse).not.toHaveBeenCalled();
   });
 
   it("token absent : lien invalide sans appel à Xano", async () => {

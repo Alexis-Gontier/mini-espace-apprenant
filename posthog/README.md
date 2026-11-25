@@ -13,6 +13,12 @@ Trois events, tous rattachés à l'id Xano de l'apprenant :
 - **Sans clé :** rien n'est envoyé, et l'app fonctionne normalement.
 - **Sur `/login` :** `posthog.reset()` sépare deux apprenants qui partagent un navigateur.
 
+## Données protégées
+
+- Le token du lien d'activation (`/activate?token=…`) n'est jamais envoyé à PostHog. Deux protections le garantissent : `mask_personal_data_properties` avec `custom_personal_data_properties: ["token"]`, et un `before_send` (`src/lib/analytics/scrub.ts`) qui masque `token=` dans toutes les propriétés.
+- `module_completed` n'est envoyé que si Xano a réellement créé la completion (`created: true`). Un double clic ou un second onglet ne compte donc qu'une fois.
+- Si une page formation est la toute première page connectée (lien direct), `course_viewed` peut partir avant l'`identify`. Il est alors rattaché à l'apprenant par la fusion `$identify` de PostHog.
+
 ## Mise en place (une seule fois)
 
 1. Crée un compte sur posthog.com et choisis la région **EU** (`eu.posthog.com`).

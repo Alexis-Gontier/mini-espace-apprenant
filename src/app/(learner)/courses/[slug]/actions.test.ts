@@ -25,10 +25,12 @@ describe("completeModuleAction", () => {
     vi.mocked(xano.completeModule).mockResolvedValue({
       progress: 20,
       course_completed: false,
+      created: true,
     });
     expect(await completeModuleAction(3, "automatiser-avec-make")).toEqual({
       progress: 20,
       course_completed: false,
+      created: true,
     });
     expect(xano.completeModule).toHaveBeenCalledWith("t", 3);
     expect(captureAfterResponse).toHaveBeenCalledWith("t", "module_completed", {
@@ -41,6 +43,17 @@ describe("completeModuleAction", () => {
     expect(revalidatePath).toHaveBeenCalledWith(
       "/courses/automatiser-avec-make",
     );
+  });
+
+  it("module déjà terminé (created false) : pas de module_completed", async () => {
+    vi.mocked(xano.completeModule).mockResolvedValue({
+      progress: 20,
+      course_completed: false,
+      created: false,
+    });
+    await completeModuleAction(3, "s");
+    expect(captureAfterResponse).not.toHaveBeenCalled();
+    expect(revalidatePath).toHaveBeenCalledWith("/");
   });
 
   it("XanoError 403 : relancée, rien n'est revalidé", async () => {
