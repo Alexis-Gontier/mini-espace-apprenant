@@ -5,12 +5,12 @@ import { existsSync } from "node:fs";
 
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-const token = process.env.AIRTABLE_SETUP_TOKEN || process.env.AIRTABLE_TOKEN;
+const token = process.env.AIRTABLE_TOKEN || process.env.AIRTABLE_SETUP_TOKEN;
 const baseId = process.env.AIRTABLE_BASE_ID;
 const demoEmail = process.env.AIRTABLE_DEMO_EMAIL?.trim().toLowerCase();
 if (!token || !baseId || !demoEmail) {
   console.error(
-    "Variables manquantes : AIRTABLE_SETUP_TOKEN (ou AIRTABLE_TOKEN), AIRTABLE_BASE_ID, AIRTABLE_DEMO_EMAIL",
+    "Variables manquantes : AIRTABLE_TOKEN (ou AIRTABLE_SETUP_TOKEN), AIRTABLE_BASE_ID, AIRTABLE_DEMO_EMAIL",
   );
   process.exit(1);
 }
@@ -29,6 +29,12 @@ async function get(path) {
 
 const schema = await get(`/meta/bases/${baseId}/tables`);
 const candidats = schema.tables.find((t) => t.name === "Candidats");
+if (!candidats) {
+  console.error(
+    "KO  Table « Candidats » introuvable : vérifie AIRTABLE_BASE_ID et le nom de la table.",
+  );
+  process.exit(1);
+}
 const views = candidats.views.map((v) => v.name);
 const formation = candidats.fields.find((f) => f.name === "Formation");
 
@@ -38,6 +44,12 @@ const checks = [
   [
     "Formation : une seule valeur",
     formation?.options?.prefersSingleRecordLink === true,
+  ],
+  [
+    "Slug : lookup de Formation",
+    candidats.fields.some(
+      (f) => f.name === "Slug" && f.type === "multipleLookupValues",
+    ),
   ],
   [
     "Bouton « Provisionner »",

@@ -28,7 +28,7 @@ valeur unique. Ils se font en clics (étape 4).
 | Xano user id | Nombre entier | Make, scénario 1 |
 | Progression | Pourcentage, 0 décimale | Make, scénario 2 (`progress / 100`) |
 | Dernière activité | Date avec heure (Europe/Paris, 24 h) | Make, scénario 2 |
-| Date d'inscription | Date | ops |
+| Date d'inscription | Date | Make, scénario 1 |
 | Erreur de synchro | Texte long | Make, en cas d'échec |
 | Provisionner | Bouton → Open URL | ops (clic) |
 
@@ -85,6 +85,9 @@ ajoute `AIRTABLE_BASE_ID=app…` dans `.env.local`.
 Si tu relances le script alors que `AIRTABLE_BASE_ID` est rempli, il refuse : cela évite de
 créer une seconde base par erreur.
 
+Si le script échoue après la création de la base, il affiche son id : supprime cette base
+partielle dans Airtable avant de relancer.
+
 ### 4. Réglages en clics (table `Candidats`)
 
 1. **Formation, une seule valeur** : clic sur l'en-tête du champ → **Edit field**,
@@ -112,7 +115,7 @@ créer une seconde base par erreur.
 pnpm airtable:check
 ```
 
-Les 5 lignes doivent être `OK`. La dernière vérifie que la vue `À provisionner` contient
+Les 6 lignes doivent être `OK`. La dernière vérifie que la vue `À provisionner` contient
 **exactement** le candidat de démo.
 
 ### 6. Token pour Make (Task 8)

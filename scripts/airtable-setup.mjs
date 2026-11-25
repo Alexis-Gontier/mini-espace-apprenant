@@ -132,74 +132,81 @@ const candidats = base.tables.find((t) => t.name === "Candidats");
 const slugField = formations.fields.find((f) => f.name === "Slug");
 console.log(`Base créée : ${base.id}`);
 
-// 2. Lien Candidats → Formations, puis lookup du slug.
-const link = await api(
-  "POST",
-  `/meta/bases/${base.id}/tables/${candidats.id}/fields`,
-  {
-    name: "Formation",
-    type: "multipleRecordLinks",
-    options: { linkedTableId: formations.id },
-  },
-);
-await api("POST", `/meta/bases/${base.id}/tables/${candidats.id}/fields`, {
-  name: "Slug",
-  type: "multipleLookupValues",
-  description: "Lu par Make pour l'appel Xano internal/enrollments.",
-  options: { recordLinkFieldId: link.id, fieldIdInLinkedTable: slugField.id },
-});
-console.log("Champs Formation (lien) et Slug (lookup) créés.");
+try {
+  // 2. Lien Candidats → Formations, puis lookup du slug.
+  const link = await api(
+    "POST",
+    `/meta/bases/${base.id}/tables/${candidats.id}/fields`,
+    {
+      name: "Formation",
+      type: "multipleRecordLinks",
+      options: { linkedTableId: formations.id },
+    },
+  );
+  await api("POST", `/meta/bases/${base.id}/tables/${candidats.id}/fields`, {
+    name: "Slug",
+    type: "multipleLookupValues",
+    description: "Lu par Make pour l'appel Xano internal/enrollments.",
+    options: { recordLinkFieldId: link.id, fieldIdInLinkedTable: slugField.id },
+  });
+  console.log("Champs Formation (lien) et Slug (lookup) créés.");
 
-// 3. Exemples.
-const createdFormations = await api("POST", `/${base.id}/${formations.id}`, {
-  records: [
-    { fields: { Nom: "Automatiser avec Make", Slug: "automatiser-avec-make" } },
-    {
-      fields: {
-        Nom: "L'IA générative au travail",
-        Slug: "ia-generative-au-travail",
+  // 3. Exemples.
+  const createdFormations = await api("POST", `/${base.id}/${formations.id}`, {
+    records: [
+      {
+        fields: { Nom: "Automatiser avec Make", Slug: "automatiser-avec-make" },
       },
-    },
-  ],
-});
-const [make, ia] = createdFormations.records.map((r) => r.id);
-const today = new Date().toISOString().slice(0, 10);
+      {
+        fields: {
+          Nom: "L'IA générative au travail",
+          Slug: "ia-generative-au-travail",
+        },
+      },
+    ],
+  });
+  const [make, ia] = createdFormations.records.map((r) => r.id);
 
-await api("POST", `/${base.id}/${candidats.id}`, {
-  typecast: true,
-  records: [
-    {
-      fields: {
-        Email: "camille.martin@example.com",
-        Prénom: "Camille",
-        Nom: "Martin",
-        Statut: "Lead",
-        Formation: [ia],
+  await api("POST", `/${base.id}/${candidats.id}`, {
+    typecast: true,
+    records: [
+      {
+        fields: {
+          Email: "camille.martin@example.com",
+          Prénom: "Camille",
+          Nom: "Martin",
+          Statut: "Lead",
+          Formation: [ia],
+        },
       },
-    },
-    {
-      fields: {
-        Email: "yanis.benali@example.com",
-        Prénom: "Yanis",
-        Nom: "Benali",
-        Statut: "Dossier",
-        Formation: [make],
+      {
+        fields: {
+          Email: "yanis.benali@example.com",
+          Prénom: "Yanis",
+          Nom: "Benali",
+          Statut: "Dossier",
+          Formation: [make],
+        },
       },
-    },
-    {
-      fields: {
-        Email: process.env.AIRTABLE_DEMO_EMAIL.trim().toLowerCase(),
-        Prénom: process.env.AIRTABLE_DEMO_FIRST_NAME || "Démo",
-        Nom: process.env.AIRTABLE_DEMO_LAST_NAME || "Apprenant",
-        Statut: "Inscrit",
-        Formation: [make],
-        "Date d'inscription": today,
+      {
+        fields: {
+          Email: process.env.AIRTABLE_DEMO_EMAIL.trim().toLowerCase(),
+          Prénom: process.env.AIRTABLE_DEMO_FIRST_NAME || "Démo",
+          Nom: process.env.AIRTABLE_DEMO_LAST_NAME || "Apprenant",
+          Statut: "Inscrit",
+          Formation: [make],
+        },
       },
-    },
-  ],
-});
-console.log(
-  "2 formations et 3 candidats créés (dont le candidat de démo, Inscrit).",
-);
+    ],
+  });
+  console.log(
+    "2 formations et 3 candidats créés (dont le candidat de démo, Inscrit).",
+  );
+} catch (error) {
+  console.error(
+    `\nLa base ${base.id} existe mais est incomplète. Supprime-la dans Airtable avant de relancer.`,
+  );
+  throw error;
+}
 console.log(`\nAjoute dans .env.local : AIRTABLE_BASE_ID=${base.id}`);
 console.log("Puis fais les étapes manuelles de airtable/README.md.");
