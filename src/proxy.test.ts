@@ -39,6 +39,7 @@ describe("proxy config.matcher", () => {
     "/",
     "/courses/automatiser-avec-make",
     "/loginx",
+    "/courses/x.png",
   ])("s'applique à %s", (url) => {
     expect(matches(url)).toBe(true);
   });

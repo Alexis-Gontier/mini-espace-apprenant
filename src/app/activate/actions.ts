@@ -4,9 +4,8 @@ import { redirect } from "next/navigation";
 import { type FormState, formError } from "@/lib/form";
 import { setSessionToken } from "@/lib/session";
 import { xano } from "@/lib/xano/client";
+import { INVALID_LINK } from "./messages";
 
-const INVALID_LINK =
-  "Ce lien d'activation est invalide ou a expiré. Contactez l'équipe pédagogique.";
 const MIN_PASSWORD_LENGTH = 8;
 
 export async function activateAction(

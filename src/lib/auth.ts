@@ -3,9 +3,10 @@ import { redirect } from "next/navigation";
 import { getSessionToken } from "./session";
 import { XanoError } from "./xano/client";
 
-// Exécute un appel Xano authentifié depuis un Server Component ou une Server Action.
+// Exécute un appel Xano authentifié depuis un Server Component.
 // Un Server Component ne peut pas supprimer de cookie : un token refusé passe donc
 // par /logout, qui le supprime puis renvoie vers /login?expired=1.
+// Depuis une Server Action (Task 5), vérifier ce redirect vers un Route Handler.
 export async function withAuth<T>(
   fn: (authToken: string) => Promise<T>,
 ): Promise<T> {
