@@ -55,7 +55,20 @@
                         }
                     }
                 }
-            }
+            },
+            "onerror": [
+                {
+                    "id": 3,
+                    "module": "builtin:Ignore",
+                    "version": 1,
+                    "metadata": {
+                        "designer": {
+                            "x": 600,
+                            "y": 0
+                        }
+                    }
+                }
+            ]
         }
     ],
     "metadata": {
