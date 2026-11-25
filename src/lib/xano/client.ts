@@ -22,6 +22,8 @@ export class XanoError extends Error {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 10_000;
+
 type RequestOptions = {
   method?: "GET" | "POST";
   body?: unknown;
@@ -43,13 +45,17 @@ async function request<T>(
   if (body !== undefined) headers.set("Content-Type", "application/json");
   if (authToken) headers.set("Authorization", `Bearer ${authToken}`);
 
+  // Hors du try : une config manquante doit rester une 500, pas une 503.
+  const url = `${baseUrl()}${path}`;
+
   let response: Response;
   try {
-    response = await fetch(`${baseUrl()}${path}`, {
+    response = await fetch(url, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
   } catch {
     throw new XanoError(503, "Xano unreachable");
