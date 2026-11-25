@@ -11,7 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "knip": "knip",
-    "test:contract": "vitest run --config vitest.contract.config.mts"
+    "test:contract": "vitest run --config vitest.contract.config.mts",
+    "xano:push": "xano workspace push -d xano -i \"table/**\" -i \"function/**\" -i \"api/**\"",
+    "xano:test-user": "node scripts/create-test-user.mjs"
   },
   "dependencies": {
     "next": "16.4.6",
@@ -27,6 +29,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@xano/cli": "1.3.4",
     "knip": "^6.48.0",
     "lefthook": "^2.2.2",
     "tailwindcss": "4.3.3",

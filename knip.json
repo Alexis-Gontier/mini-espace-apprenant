@@ -3,7 +3,8 @@
   "entry": [
     ".claude/hooks/*.mjs",
     "vitest.contract.config.mts",
-    "src/**/*.contract.ts"
+    "src/**/*.contract.ts",
+    "scripts/*.mjs"
   ],
   "ignoreDependencies": ["react-markdown"]
 }

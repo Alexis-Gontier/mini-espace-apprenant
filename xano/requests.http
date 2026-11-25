@@ -1,5 +1,6 @@
 # Requêtes manuelles vers Xano (extension VS Code « REST Client »).
 # Remplis les 4 variables ci-dessous en local, NE LES COMMITE PAS.
+# Le user de test se crée plus simplement avec `pnpm xano:test-user`.
 # `{{token}}` : colle l'authToken renvoyé par login.
 
 @base = https://REMPLACER.xano.io/api:REMPLACER_APP
