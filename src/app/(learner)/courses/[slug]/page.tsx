@@ -1,29 +1,14 @@
-import { notFound } from "next/navigation";
 import Markdown from "react-markdown";
 import { CompleteButton } from "@/components/complete-button";
 import { ProgressBar } from "@/components/progress-bar";
-import { withAuth } from "@/lib/auth";
-import { XanoError, xano } from "@/lib/xano/client";
+import { getCourseOrNotFound } from "./course";
 
 export default async function CoursePage({
   params,
 }: PageProps<"/courses/[slug]">) {
   const { slug } = await params;
 
-  // Formation inconnue (404) ou non suivie (403) : même page 404, on ne révèle rien.
-  const course = await withAuth((token) => xano.course(token, slug)).catch(
-    (error: unknown) => {
-      if (
-        error instanceof XanoError &&
-        (error.status === 403 || error.status === 404)
-      ) {
-        notFound();
-      }
-      throw error;
-    },
-  );
-
-  const modules = [...course.modules].sort((a, b) => a.position - b.position);
+  const course = await getCourseOrNotFound(slug);
 
   return (
     <>
@@ -37,7 +22,7 @@ export default async function CoursePage({
       )}
 
       <ol className="mt-8 flex flex-col gap-6">
-        {modules.map((module) => (
+        {course.modules.map((module) => (
           <li
             key={module.id}
             className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm"

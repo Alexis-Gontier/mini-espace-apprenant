@@ -6,12 +6,13 @@ import baseConfig from "./vitest.config.mjs";
 // Lancement : pnpm test:contract
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
 
-// Pas de mergeConfig : il concatène `include` et relancerait les tests unitaires.
+// Reprend seulement les alias : les `projects` de la config de base relanceraient
+// les tests unitaires.
 export default defineConfig({
-  ...baseConfig,
+  resolve: baseConfig.resolve,
   test: {
-    ...baseConfig.test,
     include: ["src/**/*.contract.ts"],
+    environment: "node",
     testTimeout: 30_000,
     hookTimeout: 30_000,
     fileParallelism: false,

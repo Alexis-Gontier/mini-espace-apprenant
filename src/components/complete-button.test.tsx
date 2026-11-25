@@ -1,5 +1,10 @@
-// @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/app/(learner)/courses/[slug]/actions", () => ({
@@ -39,6 +44,6 @@ describe("CompleteButton", () => {
     expect(completeModuleAction).toHaveBeenCalledTimes(1);
     expect(completeModuleAction).toHaveBeenCalledWith(3, "s");
     expect(button.hasAttribute("disabled")).toBe(true);
-    resolve();
+    await act(async () => resolve());
   });
 });
