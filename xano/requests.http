@@ -1,0 +1,60 @@
+# Requêtes manuelles vers Xano (extension VS Code « REST Client »).
+# Remplis les 4 variables ci-dessous en local, NE LES COMMITE PAS.
+# `{{token}}` : colle l'authToken renvoyé par login.
+
+@base = https://REMPLACER.xano.io/api:REMPLACER_APP
+@internal = https://REMPLACER.xano.io/api:REMPLACER_INTERNAL
+@internalKey = REMPLACER
+@token = REMPLACER
+
+### 1. Créer le user de test et son inscription (sans airtable_record_id → pas de webhook Make)
+POST {{internal}}/enrollments
+Content-Type: application/json
+X-Internal-Key: {{internalKey}}
+
+{
+  "email": "test@example.com",
+  "first_name": "Test",
+  "last_name": "E2E",
+  "course_slug": "automatiser-avec-make"
+}
+
+### 2. Activer le compte : remplace TOKEN par le token de l'activation_url reçue en 1,
+###    et le mot de passe par la valeur de E2E_PASSWORD (8 caractères minimum)
+POST {{base}}/auth/activate
+Content-Type: application/json
+
+{ "token": "TOKEN", "password": "MOT_DE_PASSE_E2E" }
+
+### 3. Login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "test@example.com", "password": "MOT_DE_PASSE_E2E" }
+
+### 4. Profil
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Mes formations
+GET {{base}}/me/courses
+Authorization: Bearer {{token}}
+
+### 6. Une formation (inscrit → 200)
+GET {{base}}/courses/automatiser-avec-make
+Authorization: Bearer {{token}}
+
+### 7. Une formation (non inscrit → 403)
+GET {{base}}/courses/ia-generative-au-travail
+Authorization: Bearer {{token}}
+
+### 8. Terminer le module 1
+POST {{base}}/modules/1/complete
+Authorization: Bearer {{token}}
+
+### 9. Remettre le user de test à zéro
+POST {{internal}}/test/reset
+X-Internal-Key: {{internalKey}}
+
+### 10. Sans clé interne → 401
+POST {{internal}}/test/reset

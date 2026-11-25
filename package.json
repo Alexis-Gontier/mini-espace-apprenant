@@ -10,7 +10,8 @@
     "format": "biome check --write .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "knip": "knip"
+    "knip": "knip",
+    "test:contract": "vitest run --config vitest.contract.config.mts"
   },
   "dependencies": {
     "next": "16.4.6",
