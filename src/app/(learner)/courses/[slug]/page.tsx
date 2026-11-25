@@ -1,6 +1,7 @@
 import Markdown from "react-markdown";
 import { CompleteButton } from "@/components/complete-button";
 import { ProgressBar } from "@/components/progress-bar";
+import { TrackCourseView } from "@/components/track-course-view";
 import { getCourseOrNotFound } from "./course";
 
 export default async function CoursePage({
@@ -12,6 +13,7 @@ export default async function CoursePage({
 
   return (
     <>
+      <TrackCourseView slug={course.slug} />
       <h1 className="text-2xl font-semibold text-zinc-900">{course.title}</h1>
       <p className="mt-1 mb-4 text-zinc-600">{course.description}</p>
       <ProgressBar value={course.progress} />

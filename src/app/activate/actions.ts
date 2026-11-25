@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { captureAfterResponse } from "@/lib/analytics/after-response";
 import { type FormState, formError } from "@/lib/form";
 import { setSessionToken } from "@/lib/session";
 import { xano } from "@/lib/xano/client";
@@ -32,5 +33,6 @@ export async function activateAction(
   }
 
   await setSessionToken(authToken);
+  captureAfterResponse(authToken, "login");
   redirect("/");
 }

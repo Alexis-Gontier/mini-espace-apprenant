@@ -17,6 +17,8 @@
   },
   "dependencies": {
     "next": "16.4.6",
+    "posthog-js": "^1.454.2",
+    "posthog-node": "^6.0.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "^10.1.0",

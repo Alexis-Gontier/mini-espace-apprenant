@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { IdentifyUser } from "@/components/identify-user";
 import { withAuth } from "@/lib/auth";
 import { xano } from "@/lib/xano/client";
 import { logoutAction } from "../logout/actions";
@@ -14,6 +15,7 @@ export default async function LearnerLayout({
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-zinc-50">
+      <IdentifyUser id={me.id} email={me.email} />
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
           <Link href="/" className="font-semibold text-zinc-900">

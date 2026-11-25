@@ -1,4 +1,5 @@
 allowBuilds:
+  core-js: false
   lefthook: true
   sharp: false
   unrs-resolver: false
